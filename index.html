@@ -33,6 +33,7 @@ const audio=document.getElementById('themeAudio');
 function setLanguage(lang){
   const isUk=lang==='uk';
   frame.src=isUk?'ua.html':'en.html';
+  frame.title=isUk?'Українська гра — Таємна кімната':'English game — The Chamber of Secrets';
   document.documentElement.lang=isUk?'uk':'en';
   uaBtn.setAttribute('aria-pressed',String(isUk));
   enBtn.setAttribute('aria-pressed',String(!isUk));
