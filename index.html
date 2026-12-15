@@ -6,13 +6,15 @@
 <title>The Chamber of Secrets — ORDO MAGUS</title>
 <style>
 :root{--gold:#d7b66b;--cream:#f0e7d2;--bg:#090d12}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--cream)}
-.topbar{min-height:58px;padding:9px 14px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#080c12;border-bottom:1px solid #9b7b45;position:relative;z-index:2}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--cream)}
+.topbar{min-height:64px;padding:9px 14px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#080c12;border-bottom:1px solid #9b7b45;position:sticky;top:0;z-index:5}
 .brand{font:12px Arial,sans-serif;letter-spacing:.22em;color:var(--gold);margin-right:12px}
 button{font:14px Georgia,serif;color:var(--cream);background:#17212b;border:1px solid #9b7b45;border-radius:9px;padding:10px 15px;cursor:pointer}
-button:hover{background:#3a2d1b}button[aria-pressed="true"]{background:#594323;border-color:#e4c477;box-shadow:0 0 12px #d7b66b55}
-#gameFrame{display:block;width:100%;height:calc(100% - 58px);border:0;background:#090d12}
-@media(max-width:600px){.topbar{gap:6px;padding:8px}.brand{width:100%;text-align:center;margin:0}button{font-size:13px;padding:9px 11px}#gameFrame{height:calc(100% - 88px)}}
+button:hover{background:#3a2d1b}
+button[aria-pressed="true"]{background:#594323;border-color:#e4c477;box-shadow:0 0 12px #d7b66b55}
+#gameFrame{display:block;width:100%;height:calc(100vh - 64px);min-height:680px;border:0;background:#090d12}
+@media(max-width:600px){.topbar{gap:6px;padding:8px}.brand{width:100%;text-align:center;margin:0}button{font-size:13px;padding:9px 11px}#gameFrame{height:calc(100vh - 100px);min-height:700px}}
 </style>
 </head>
 <body>
@@ -22,7 +24,7 @@ button:hover{background:#3a2d1b}button[aria-pressed="true"]{background:#594323;b
 <button id="enBtn" type="button" aria-pressed="false">🇬🇧 English</button>
 <button id="musicBtn" type="button" aria-pressed="false">♫ Увімкнути мелодію</button>
 </nav>
-<iframe id="gameFrame" title="The Chamber of Secrets game" src="ua.html" allow="autoplay"></iframe>
+<iframe id="gameFrame" title="Українська гра — Таємна кімната" src="ua.html" allow="autoplay"></iframe>
 <audio id="themeAudio" src="chamber-theme.mp3" preload="none" loop></audio>
 <script>
 const frame=document.getElementById('gameFrame');
@@ -31,20 +33,26 @@ const enBtn=document.getElementById('enBtn');
 const musicBtn=document.getElementById('musicBtn');
 const audio=document.getElementById('themeAudio');
 function setLanguage(lang){
-  const isUk=lang==='uk';
-  frame.src=isUk?'ua.html':'en.html';
-  frame.title=isUk?'Українська гра — Таємна кімната':'English game — The Chamber of Secrets';
-  document.documentElement.lang=isUk?'uk':'en';
-  uaBtn.setAttribute('aria-pressed',String(isUk));
-  enBtn.setAttribute('aria-pressed',String(!isUk));
+  const uk=lang==='uk';
+  frame.src=uk?'ua.html':'en.html';
+  frame.title=uk?'Українська гра — Таємна кімната':'English game — The Chamber of Secrets';
+  document.documentElement.lang=uk?'uk':'en';
+  uaBtn.setAttribute('aria-pressed',String(uk));
+  enBtn.setAttribute('aria-pressed',String(!uk));
+  musicBtn.textContent=uk?(audio.paused?'♫ Увімкнути мелодію':'♫ Вимкнути мелодію'):(audio.paused?'♫ Turn music on':'♫ Turn music off');
 }
 uaBtn.addEventListener('click',()=>setLanguage('uk'));
 enBtn.addEventListener('click',()=>setLanguage('en'));
 musicBtn.addEventListener('click',async()=>{
-  if(audio.paused){try{await audio.play();musicBtn.textContent='♫ Вимкнути мелодію';musicBtn.setAttribute('aria-pressed','true');}catch(e){musicBtn.textContent='♫ Натисни, щоб увімкнути';}}
-  else{audio.pause();audio.currentTime=0;musicBtn.textContent='♫ Увімкнути мелодію';musicBtn.setAttribute('aria-pressed','false');}
+  if(audio.paused){
+    try{await audio.play();musicBtn.textContent=document.documentElement.lang==='uk'?'♫ Вимкнути мелодію':'♫ Turn music off';musicBtn.setAttribute('aria-pressed','true');}
+    catch(e){musicBtn.textContent=document.documentElement.lang==='uk'?'♫ Натисни, щоб увімкнути':'♫ Click to enable';}
+  }else{
+    audio.pause();audio.currentTime=0;
+    musicBtn.textContent=document.documentElement.lang==='uk'?'♫ Увімкнути мелодію':'♫ Turn music on';
+    musicBtn.setAttribute('aria-pressed','false');
+  }
 });
-audio.addEventListener('ended',()=>{musicBtn.textContent='♫ Увімкнути мелодію';musicBtn.setAttribute('aria-pressed','false');});
 </script>
 </body>
 </html>
