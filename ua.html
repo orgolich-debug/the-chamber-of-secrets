@@ -112,10 +112,19 @@ TEXT.uk.musicOn="♫ Увімкнути мелодію";TEXT.uk.musicOff="♫ В
 function applyText(){$("eyebrow").textContent=t().eyebrow;$("mainTitle").textContent=t().title;$("subtitle").textContent=t().subtitle;$("timeLabel").textContent=t().time;$("livesLabel").textContent=t().lives;$("challengeLabel").textContent=t().challenge;$("hintBtn").textContent=t().hint;$("checkBtn").textContent=t().check;$("nextBtn").textContent=t().next;$("enterLevelBtn").textContent=t().continue;$("restartBtn").textContent=t().restart;$("footerText").textContent=t().footer;}
 function renderIntro(){applyText();$("introTitle").textContent=t().introTitle;$("introText").innerHTML=t().introText;$("startBtn").textContent=t().start;}
 function renderLevel(){let level=idx<4?1:idx<8?2:3;$("levelIcon").textContent=level===2?"🐍":"⚔️";$("levelKicker").textContent=(lang==="uk"?"ПЕРЕХІД ДО РІВНЯ ":"LEVEL ")+level;$("levelTitle").textContent=level===2?t().level2:t().level3;$("levelText").textContent=level===2?t().level2text:t().level3text;$("levelGoal").textContent=level===2?t().level2goal:t().level3goal;}
+function getOptions(task){
+ const li=lang==="uk"?0:1, o=task.opts;
+ // Supported source layouts: [UA choices, EN choices], alternating bilingual pairs,
+ // or one flat alternating list. Always return exactly four choices in the active language.
+ if(o.length===1 && Array.isArray(o[0]) && o[0].length===8) return [0,1,2,3].map(i=>o[0][i*2+li]);
+ if(o.length===4 && o.every(x=>Array.isArray(x)&&x.length===2)) return o.map(x=>x[li]);
+ if(o.length===2 && o.every(x=>Array.isArray(x)&&x.length===4)) return o[li];
+ return (o[li]||[]).slice(0,4);
+}
 function renderTask(){const task=TASKS[idx];selected=null;locked=false;hintShown=false;bookSelected=null;applyText();$("stage").textContent=(idx+1)+" / "+TASKS.length;$("time").textContent=formatTime();$("lives").textContent="♥ ".repeat(lives).trim();$("progressFill").style.width=((idx)/TASKS.length*100)+"%";$("roomLabel").textContent=t().levels[task.roomN]+" · "+L(task.room);$("taskTitle").textContent=L(task.title);$("story").textContent=L(task.story);$("feedback").textContent="";$("feedback").className="feedback";$("hintBox").classList.add("hidden");$("checkBtn").classList.remove("hidden");$("nextBtn").classList.add("hidden");$("hintBtn").disabled=false;
 let area=$("taskArea");area.innerHTML="";
 if(idx===0){let p=document.createElement("p");p.className="prompt";p.textContent=lang==="uk"?"Оглянь знахідку. Який запис допоможе встановити власника?":"Inspect the object. Which inscription identifies its owner?";area.appendChild(p);let choices=[["📖","T. R. · 1943"],["🖋️","H. P. · 1991"],["📜","G. G. · 1892"],["🗝️","R. H. · 1942"]];let grid=document.createElement("div");grid.className="options";choices.forEach((c,i)=>{let b=document.createElement("button");b.className="option";b.textContent=c.join(" ");b.onclick=()=>choose(i,b);grid.appendChild(b)});area.appendChild(grid);}
-else{let p=document.createElement("p");p.className="prompt";p.textContent=L(task.q);area.appendChild(p);let grid=document.createElement("div");grid.className="options";task.opts[lang==="uk"?0:1].forEach((v,i)=>{let b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i,b);grid.appendChild(b)});area.appendChild(grid);}
+else{let p=document.createElement("p");p.className="prompt";p.textContent=L(task.q);area.appendChild(p);let grid=document.createElement("div");grid.className="options";getOptions(task).forEach((v,i)=>{let b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i,b);grid.appendChild(b)});area.appendChild(grid);}
 }
 function choose(i,b){if(locked)return;selected=i;document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");}
 function formatTime(){let m=Math.floor(timeLeft/60),s=timeLeft%60;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
